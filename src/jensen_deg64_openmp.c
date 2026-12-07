@@ -78,8 +78,7 @@ static void build_jensen_poly(int d, dd_t* coeffs) {
             acc += (long double)j * cum[j] * gamma[k - j];
         gamma[k] = acc / (long double)k;
     }
-    long double scale = powl(fabsl(gamma[d]), 1.0L / (long double)d);
-    long double spow = 1.0L, binom = 1.0L;
+    long double scale = gamma[1], spow = 1.0L, binom = 1.0L;
     long double* tmp_c = calloc((size_t)(d + 1), sizeof(long double));
     for (int j = 0; j <= d; j++) {
         if (j > 0) {
@@ -121,10 +120,10 @@ int main(void) {
     build_jensen_poly(D, coeffs);
     for (int i = 0; i < D; i++) {
         double u = (double)(i + 1) / (double)(D + 1);
-        roots[i] = (dd_t){ -16.0 * u * u - 0.02, 0.0 };
+        roots[i] = (dd_t){ -250.0 * u * u - 0.015, 0.0 };
     }
 
-    for (int iter = 0; iter < 250; iter++) {
+    for (int iter = 0; iter < 200; iter++) {
         double max_step = 0.0;
         #pragma omp parallel for reduction(max:max_step)
         for (int i = 0; i < D; i++) {
@@ -174,7 +173,7 @@ int main(void) {
     FILE* f = fopen("JensenDeg64Cert.lean", "w");
     if (!f) return 1;
     fprintf(f, "import Mathlib.Tactic.NormNum\n\nnamespace VulcainJensen64\n\n");
-    fprintf(f, "def maxRad : Rat := 1 / 1000000000000\n\n");
+    fprintf(f, "def maxRad : Rat := 1 / 100000000000000\n\n");
     fprintf(f, "theorem jensen_deg64_all_roots_real_certified :\n");
     for (int i = 0; i < D - 1; i++) {
         long long c1 = llround(roots[i].hi * 1e15);
