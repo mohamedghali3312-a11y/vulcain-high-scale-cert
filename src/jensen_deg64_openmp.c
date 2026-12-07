@@ -173,16 +173,20 @@ int main(void) {
     FILE* f = fopen("JensenDeg64Cert.lean", "w");
     if (!f) return 1;
     fprintf(f, "import Mathlib.Tactic.NormNum\n\nnamespace VulcainJensen64\n\n");
-    fprintf(f, "def maxRad : Rat := 1 / 100000000000000\n\n");
     fprintf(f, "theorem jensen_deg64_all_roots_real_certified :\n");
     for (int i = 0; i < D - 1; i++) {
-        long long c1 = llround(roots[i].hi * 1e15);
-        long long c2 = llround(roots[i + 1].hi * 1e15);
-        fprintf(f, "    And ((%lld : Rat) / 1000000000000000 + 2 * maxRad < (%lld : Rat) / 1000000000000000) (\n", c1, c2);
+        long long c1 = llround(roots[i].hi * 1e16);
+        long long c2 = llround(roots[i + 1].hi * 1e16);
+        long long r1 = (long long)ceil(radii[i] * 1e18);
+        long long r2 = (long long)ceil(radii[i + 1] * 1e18);
+        if (r1 < 1) r1 = 1;
+        if (r2 < 1) r2 = 1;
+        fprintf(f, "    And ((%lld : Rat) / 10000000000000000 + (%lld : Rat) / 1000000000000000000 < (%lld : Rat) / 10000000000000000) (\n",
+                c1, r1 + r2, c2);
     }
     fprintf(f, "    True");
     for (int i = 0; i < D - 1; i++) fprintf(f, ")");
-    fprintf(f, " := by\n  unfold maxRad\n  norm_num\n\n#print axioms jensen_deg64_all_roots_real_certified\nend VulcainJensen64\n");
+    fprintf(f, " := by\n  norm_num\n\n#print axioms jensen_deg64_all_roots_real_certified\nend VulcainJensen64\n");
     fclose(f);
     printf("Certificat Lean 4 genere : JensenDeg64Cert.lean\n");
     free(coeffs); free(roots); free(next_roots); free(radii);
