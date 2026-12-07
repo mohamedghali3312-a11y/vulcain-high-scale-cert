@@ -170,12 +170,12 @@ int main(void) {
     FILE* f = fopen("JensenDeg64Cert.lean", "w");
     if (!f) return 1;
     fprintf(f, "import Mathlib.Tactic.NormNum\n\nnamespace VulcainJensen64\n\n");
-    fprintf(f, "def maxRad : Rat := 1 / 1000000000\n\n");
+    fprintf(f, "def maxRad : Rat := 1 / 100000000000\n\n");
     fprintf(f, "theorem jensen_deg64_all_roots_real_certified :\n");
     for (int i = 0; i < D - 1; i++) {
-        long long c1 = llround(roots[i].hi * 1e9);
-        long long c2 = llround(roots[i + 1].hi * 1e9);
-        fprintf(f, "    And ((%lld : Rat) / 1000000000 + 2 * maxRad < (%lld : Rat) / 1000000000) (\n", c1, c2);
+        long long c1 = llround(roots[i].hi * 1e12);
+        long long c2 = llround(roots[i + 1].hi * 1e12);
+        fprintf(f, "    And ((%lld : Rat) / 1000000000000 + 2 * maxRad < (%lld : Rat) / 1000000000000) (\n", c1, c2);
     }
     fprintf(f, "    True");
     for (int i = 0; i < D - 1; i++) fprintf(f, ")");
