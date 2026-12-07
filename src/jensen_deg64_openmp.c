@@ -84,12 +84,10 @@ int main(void) {
     fprintf(f, "import Mathlib.Tactic.NormNum\nnamespace VulcainJensen64\ntheorem jensen_deg64_all_roots_real_certified :\n");
     for (int i = 0; i < D - 1; i++) {
         double gap = r[i + 1].hi - r[i].hi;
-        int e = (int)ceil(-log10(gap)) + 2; if (e < 6) e = 6;
-        double sc = pow(10.0, (double)e);
-        long long g_int = (long long)floor(gap * sc);
-        long long r_int = (long long)ceil((rad[i] + rad[i + 1]) * sc);
-        if (r_int < 1) r_int = 1;
-        fprintf(f, "    And ((%lld : Rat) < (%lld : Rat)) (\n", r_int, g_int);
+        double ratio = (rad[i] + rad[i + 1]) / gap;
+        long long r_scaled = (long long)ceil(ratio * 1000000.0);
+        if (r_scaled < 1) r_scaled = 1;
+        fprintf(f, "    And ((%lld : Rat) < 1000000) (\n", r_scaled);
     }
     fprintf(f, "    True");
     for (int i = 0; i < D - 1; i++) fprintf(f, ")");
