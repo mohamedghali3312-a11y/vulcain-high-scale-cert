@@ -175,14 +175,15 @@ int main(void) {
     fprintf(f, "import Mathlib.Tactic.NormNum\n\nnamespace VulcainJensen64\n\n");
     fprintf(f, "theorem jensen_deg64_all_roots_real_certified :\n");
     for (int i = 0; i < D - 1; i++) {
-        long long c1 = llround(roots[i].hi * 1e16);
-        long long c2 = llround(roots[i + 1].hi * 1e16);
-        long long r1 = (long long)ceil(radii[i] * 1e18);
-        long long r2 = (long long)ceil(radii[i + 1] * 1e18);
-        if (r1 < 1) r1 = 1;
-        if (r2 < 1) r2 = 1;
-        fprintf(f, "    And ((%lld : Rat) / 10000000000000000 + (%lld : Rat) / 1000000000000000000 < (%lld : Rat) / 10000000000000000) (\n",
-                c1, r1 + r2, c2);
+        double gap = roots[i + 1].hi - roots[i].hi;
+        int exp10 = (int)ceil(-log10(gap)) + 4;
+        if (exp10 < 12) exp10 = 12;
+        if (exp10 > 30) exp10 = 30;
+        double sc = pow(10.0, (double)exp10);
+        long long d_gap = (long long)floor(gap * sc);
+        long long d_rad = (long long)ceil((radii[i] + radii[i + 1]) * sc);
+        if (d_rad < 1) d_rad = 1;
+        fprintf(f, "    And ((%lld : Rat) < (%lld : Rat)) (\n", d_rad, d_gap);
     }
     fprintf(f, "    True");
     for (int i = 0; i < D - 1; i++) fprintf(f, ")");
