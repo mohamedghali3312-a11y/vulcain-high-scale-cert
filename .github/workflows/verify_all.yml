@@ -1,0 +1,30 @@
+name: Verify Unified High-Scale C99 & Lean 4 Pipeline
+on:
+  push:
+    branches: [ main ]
+jobs:
+  verify-all:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile & Run C99/OpenMP Engines + Verify in Lean 4
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download -R leanprover/elan -p "*x86_64-unknown-linux-gnu.tar.gz"
+          tar -xzf elan-x86_64-unknown-linux-gnu.tar.gz
+          ./elan-init -y --default-toolchain leanprover/lean4:v4.14.0
+          export PATH="$HOME/.elan/bin:$PATH"
+
+          mkdir -p bin
+          gcc -O3 -fopenmp -std=c99 -frounding-math -Wall -Wextra -Werror src/jensen_deg64_openmp.c -lm -o bin/jensen_deg64_openmp
+          gcc -O3 -fopenmp -std=c99 -frounding-math -Wall -Wextra -Werror src/robin_ultra_scale_1e14.c -lm -o bin/robin_ultra_scale_1e14
+          gcc -O3 -std=c99 -Wall -Wextra -Werror src/mlkem768_poly_mul_certified.c -o bin/mlkem768_poly_mul_certified
+
+          ./bin/jensen_deg64_openmp
+          ./bin/robin_ultra_scale_1e14
+          ./bin/mlkem768_poly_mul_certified
+
+          lake update
+          lake exe cache get
+          lake build JensenDeg64Cert RobinUltra1e14Cert MlKem768MulCert
