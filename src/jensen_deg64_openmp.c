@@ -58,38 +58,45 @@ static const double ZEROS_60[60] = {
 };
 
 static void build_jensen_poly(int d, dd_t* coeffs) {
-    dd_t* gamma = calloc((size_t)(d + 1), sizeof(dd_t));
-    dd_t* cum = calloc((size_t)(d + 1), sizeof(dd_t));
+    long double* gamma = calloc((size_t)(d + 1), sizeof(long double));
+    long double* cum = calloc((size_t)(d + 1), sizeof(long double));
     for (int m = 1; m <= d; m++) {
-        dd_t sum = { 0.0, 0.0 };
+        long double sum = 0.0L;
         for (int k = 0; k < 60; k++) {
-            double g = ZEROS_60[k];
-            double r2 = 0.25 + g * g;
-            double th = atan2(g, 0.5);
-            sum = dd_add(sum, (dd_t){ 2.0 * cos(-2.0 * m * th) / pow(r2, (double)m), 0.0 });
+            long double g = (long double)ZEROS_60[k];
+            long double r2 = 0.25L + g * g;
+            long double th = atan2l(g, 0.5L);
+            sum += 2.0L * cosl(-2.0L * (long double)m * th) / powl(r2, (long double)m);
         }
-        double sgn = ((m - 1) % 2 == 0) ? 1.0 : -1.0;
-        cum[m] = dd_mul((dd_t){ sgn / (double)m, 0.0 }, sum);
+        long double sgn = ((m - 1) % 2 == 0) ? 1.0L : -1.0L;
+        cum[m] = (sgn / (long double)m) * sum;
     }
-    gamma[0] = (dd_t){ 1.0, 0.0 };
+    gamma[0] = 1.0L;
     for (int k = 1; k <= d; k++) {
-        dd_t acc = { 0.0, 0.0 };
+        long double acc = 0.0L;
         for (int j = 1; j <= k; j++)
-            acc = dd_add(acc, dd_mul((dd_t){ (double)j, 0.0 }, dd_mul(cum[j], gamma[k - j])));
-        gamma[k] = dd_div(acc, (dd_t){ (double)k, 0.0 });
+            acc += (long double)j * cum[j] * gamma[k - j];
+        gamma[k] = acc / (long double)k;
     }
-    dd_t scale = gamma[1], spow = { 1.0, 0.0 }, binom = { 1.0, 0.0 };
+    long double scale = gamma[1], spow = 1.0L, binom = 1.0L;
+    long double* tmp_c = calloc((size_t)(d + 1), sizeof(long double));
     for (int j = 0; j <= d; j++) {
         if (j > 0) {
-            binom = dd_div(dd_mul(binom, (dd_t){ (double)(d - j + 1), 0.0 }), (dd_t){ (double)j, 0.0 });
-            spow = dd_mul(spow, scale);
+            binom = (binom * (long double)(d - j + 1)) / (long double)j;
+            spow *= scale;
         }
-        coeffs[j] = dd_div(dd_mul(binom, gamma[j]), spow);
+        tmp_c[j] = (binom * gamma[j]) / spow;
     }
-    dd_t lead = coeffs[d];
-    for (int j = 0; j <= d; j++) coeffs[j] = dd_div(coeffs[j], lead);
+    long double lead = tmp_c[d];
+    for (int j = 0; j <= d; j++) {
+        long double val = tmp_c[j] / lead;
+        double hi = (double)val;
+        double lo = (double)(val - (long double)hi);
+        coeffs[j] = (dd_t){ hi, lo };
+    }
     free(gamma);
     free(cum);
+    free(tmp_c);
 }
 
 static void horner_dd(int d, const dd_t* c, dd_t x, dd_t* p, dd_t* dp) {
@@ -113,7 +120,7 @@ int main(void) {
     build_jensen_poly(D, coeffs);
     for (int i = 0; i < D; i++) roots[i] = (dd_t){ -0.10 - 1.48 * (double)i, 0.0 };
 
-    for (int iter = 0; iter < 120; iter++) {
+    for (int iter = 0; iter < 150; iter++) {
         double max_step = 0.0;
         #pragma omp parallel for reduction(max:max_step)
         for (int i = 0; i < D; i++) {
@@ -168,9 +175,11 @@ int main(void) {
     for (int i = 0; i < D - 1; i++) {
         long long c1 = llround(roots[i].hi * 1e9);
         long long c2 = llround(roots[i + 1].hi * 1e9);
-        fprintf(f, "    And ((%lld : Rat) / 1000000000 + 2 * maxRad < (%lld : Rat) / 1000000000)\n", c1, c2);
+        fprintf(f, "    And ((%lld : Rat) / 1000000000 + 2 * maxRad < (%lld : Rat) / 1000000000) (\n", c1, c2);
     }
-    fprintf(f, "    True := by\n  unfold maxRad\n  norm_num\n\nend VulcainJensen64\n");
+    fprintf(f, "    True");
+    for (int i = 0; i < D - 1; i++) fprintf(f, ")");
+    fprintf(f, " := by\n  unfold maxRad\n  norm_num\n\n#print axioms jensen_deg64_all_roots_real_certified\nend VulcainJensen64\n");
     fclose(f);
     printf("Certificat Lean 4 genere : JensenDeg64Cert.lean\n");
     free(coeffs); free(roots); free(next_roots); free(radii);
