@@ -111,9 +111,11 @@ int main(void) {
 
     fprintf(f, "\ntheorem all_20_scales_up_to_1e14_digits_certified :\n");
     for (int s = 0; s < STEPS; s++) {
-        fprintf(f, "    And (deltaUpper_%d < 0)\n", s);
+        fprintf(f, "    And (deltaUpper_%d < 0) (\n", s);
     }
-    fprintf(f, "    True := by\n");
+    fprintf(f, "    True");
+    for (int s = 0; s < STEPS; s++) fprintf(f, ")");
+    fprintf(f, " := by\n");
     for (int s = 0; s < STEPS; s++) {
         fprintf(f, "  unfold deltaUpper_%d\n", s);
     }
