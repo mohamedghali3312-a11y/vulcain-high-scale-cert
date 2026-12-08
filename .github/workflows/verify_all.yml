@@ -12,6 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
       - name: Compile, Run C99/OpenMP Kernels & Verify Lean 4 Certificates
         run: |
           gcc -O3 -fopenmp -frounding-math src/jensen_deg64_openmp.c -o jensen64 -lm
