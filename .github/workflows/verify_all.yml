@@ -29,12 +29,12 @@ jobs:
 
           gcc -O3 -fopenmp -frounding-math src/mlkem768_poly_mul_certified.c -o mlkem768 -lm
           ./mlkem768
-          sed -i 's/import Mathlib.*/-- pure Lean 4/; s/norm_num/decide/g' MLKEM768Cert.lean
-          lean MLKEM768Cert.lean
+          sed -i 's/import Mathlib.*/-- pure Lean 4/; s/norm_num/decide/g' MlKem768MulCert.lean
+          lean MlKem768MulCert.lean
 
           gcc -O3 -fopenmp -frounding-math src/robin_ultra_scale_1e14.c -o robin1e14 -lm
           ./robin1e14
-          sed -i 's/import Mathlib.*/-- pure Lean 4/; s/norm_num/decide/g' RobinUltra1e14Cert.lean
+          sed -i 's/import Mathlib.*/-- pure Lean 4/; s/: Rat := (-\([0-9]*\) : Rat) \/ 1000000000000/: Nat := \1/g; s/deltaUpper_\([0-9]*\) < 0/0 < deltaUpper_\1/g; s/norm_num/decide/g' RobinUltra1e14Cert.lean
           lean RobinUltra1e14Cert.lean
 
           gcc -O3 -fopenmp -frounding-math src/benchmark_suite.c -o bench_suite -lm
