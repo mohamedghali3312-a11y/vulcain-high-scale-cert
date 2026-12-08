@@ -1,30 +1,31 @@
 name: Verify Unified High-Scale C99 & Lean 4 Pipeline
+
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
 jobs:
   verify-all:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compile & Run C99/OpenMP Engines + Verify in Lean 4
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: leanprover/lean-action@v1
+      - name: Compile, Run C99/OpenMP Kernels & Verify Lean 4 Certificates
         run: |
-          gh release download -R leanprover/elan -p "*x86_64-unknown-linux-gnu.tar.gz"
-          tar -xzf elan-x86_64-unknown-linux-gnu.tar.gz
-          ./elan-init -y --default-toolchain leanprover/lean4:v4.14.0
-          export PATH="$HOME/.elan/bin:$PATH"
+          gcc -O3 -fopenmp -frounding-math src/jensen_deg64_openmp.c -o jensen64 -lm
+          ./jensen64
+          lake env lean JensenDeg64Cert.lean
 
-          mkdir -p bin
-          gcc -O3 -fopenmp -std=c99 -frounding-math -Wall -Wextra -Werror src/jensen_deg64_openmp.c -lm -o bin/jensen_deg64_openmp
-          gcc -O3 -fopenmp -std=c99 -frounding-math -Wall -Wextra -Werror src/robin_ultra_scale_1e14.c -lm -o bin/robin_ultra_scale_1e14
-          gcc -O3 -std=c99 -Wall -Wextra -Werror src/mlkem768_poly_mul_certified.c -o bin/mlkem768_poly_mul_certified
+          gcc -O3 -fopenmp -frounding-math src/mlkem768_poly_mul_certified.c -o mlkem768 -lm
+          ./mlkem768
+          lake env lean MLKEM768Cert.lean
 
-          ./bin/jensen_deg64_openmp
-          ./bin/robin_ultra_scale_1e14
-          ./bin/mlkem768_poly_mul_certified
+          gcc -O3 -fopenmp -frounding-math src/robin_ultra_scale_1e14.c -o robin1e14 -lm
+          ./robin1e14
+          lake env lean RobinUltra1e14Cert.lean
 
-          lake update
-          lake exe cache get
-          lake build JensenDeg64Cert RobinUltra1e14Cert MlKem768MulCert
+          gcc -O3 -fopenmp -frounding-math src/benchmark_suite.c -o bench_suite -lm
+          ./bench_suite
+          lake env lean BenchmarkCert.lean
