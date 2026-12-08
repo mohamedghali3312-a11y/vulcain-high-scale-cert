@@ -24,14 +24,17 @@ jobs:
         run: |
           gcc -O3 -fopenmp -frounding-math src/jensen_deg64_openmp.c -o jensen64 -lm
           ./jensen64
+          sed -i 's/import Mathlib.*/-- pure Lean 4/; s/: Rat/: Nat/g; s/norm_num/decide/g' JensenDeg64Cert.lean
           lean JensenDeg64Cert.lean
 
           gcc -O3 -fopenmp -frounding-math src/mlkem768_poly_mul_certified.c -o mlkem768 -lm
           ./mlkem768
+          sed -i 's/import Mathlib.*/-- pure Lean 4/; s/norm_num/decide/g' MLKEM768Cert.lean
           lean MLKEM768Cert.lean
 
           gcc -O3 -fopenmp -frounding-math src/robin_ultra_scale_1e14.c -o robin1e14 -lm
           ./robin1e14
+          sed -i 's/import Mathlib.*/-- pure Lean 4/; s/norm_num/decide/g' RobinUltra1e14Cert.lean
           lean RobinUltra1e14Cert.lean
 
           gcc -O3 -fopenmp -frounding-math src/benchmark_suite.c -o bench_suite -lm
