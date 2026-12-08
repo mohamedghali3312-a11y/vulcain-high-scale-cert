@@ -12,10 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Lean 4 Toolchain
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           TOOLCHAIN=$(cat lean-toolchain | tr -d '[:space:]')
-          python3 -c "import urllib.request; urllib.request.urlretrieve('https://githubusercontent.com', 'elan-init.sh')"
-          sh elan-init.sh -y --default-toolchain "$TOOLCHAIN"
+          gh release download -R leanprover/elan -p "*x86_64-unknown-linux-gnu.tar.gz"
+          tar -xzf elan-x86_64-unknown-linux-gnu.tar.gz
+          ./elan-init -y --default-toolchain "$TOOLCHAIN"
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
       - name: Compile, Run C99/OpenMP Kernels & Verify Lean 4 Certificates
         run: |
