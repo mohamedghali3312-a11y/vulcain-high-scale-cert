@@ -11,23 +11,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
-        with:
-          auto-config: false
+      - name: Install Lean 4 Toolchain
+        run: |
+          TOOLCHAIN=$(cat lean-toolchain | tr -d '[:space:]')
+          python3 -c "import urllib.request; urllib.request.urlretrieve('https://githubusercontent.com', 'elan-init.sh')"
+          sh elan-init.sh -y --default-toolchain "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
       - name: Compile, Run C99/OpenMP Kernels & Verify Lean 4 Certificates
         run: |
           gcc -O3 -fopenmp -frounding-math src/jensen_deg64_openmp.c -o jensen64 -lm
           ./jensen64
-          lake env lean JensenDeg64Cert.lean
+          lean JensenDeg64Cert.lean
 
           gcc -O3 -fopenmp -frounding-math src/mlkem768_poly_mul_certified.c -o mlkem768 -lm
           ./mlkem768
-          lake env lean MLKEM768Cert.lean
+          lean MLKEM768Cert.lean
 
           gcc -O3 -fopenmp -frounding-math src/robin_ultra_scale_1e14.c -o robin1e14 -lm
           ./robin1e14
-          lake env lean RobinUltra1e14Cert.lean
+          lean RobinUltra1e14Cert.lean
 
           gcc -O3 -fopenmp -frounding-math src/benchmark_suite.c -o bench_suite -lm
           ./bench_suite
-          lake env lean BenchmarkCert.lean
+          lean BenchmarkCert.lean
