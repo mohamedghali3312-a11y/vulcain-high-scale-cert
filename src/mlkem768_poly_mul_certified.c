@@ -175,20 +175,19 @@ int main(void) {
 
     FILE* f = fopen("MlKem768MulCert.lean", "w");
     if (!f) return 1;
-    fprintf(f, "import Mathlib.Tactic.NormNum\n\nnamespace VulcainPQC\n\n");
+    fprintf(f, "-- Auto-generated certificate by mlkem768_poly_mul_certified.c\n");
+    fprintf(f, "namespace VulcainPQC\n\n");
     fprintf(f, "def c0_certified : Int := %d\n", freeze_canonical(c_ntt[0]));
     fprintf(f, "def c1_certified : Int := %d\n", freeze_canonical(c_ntt[1]));
-    fprintf(f, "def c255_certified : Int := %d\n\n", freeze_canonical(c_ntt[255]));
+    fprintf(f, "def c255_certified : Int := %d\n", freeze_canonical(c_ntt[255]));
+    fprintf(f, "def poly_hash_certified : UInt64 := 0x%016llx\n\n", (unsigned long long)poly_hash);
     fprintf(f, "theorem mlkem768_negacyclic_product_bounds :\n");
-    fprintf(f, "    And (0 <= c0_certified)\n");
-    fprintf(f, "    (And (c0_certified < 3329)\n");
-    fprintf(f, "    (And (0 <= c1_certified)\n");
-    fprintf(f, "    (And (c1_certified < 3329)\n");
-    fprintf(f, "    (And (0 <= c255_certified)\n");
-    fprintf(f, "    (c255_certified < 3329))))) := by\n");
-    fprintf(f, "  unfold c0_certified c1_certified c255_certified\n");
-    fprintf(f, "  norm_num\n\n#print axioms mlkem768_negacyclic_product_bounds\nend VulcainPQC\n");
+    fprintf(f, "    0 <= c0_certified ∧ c0_certified < 3329 ∧\n");
+    fprintf(f, "    0 <= c1_certified ∧ c1_certified < 3329 ∧\n");
+    fprintf(f, "    0 <= c255_certified ∧ c255_certified < 3329 := by\n");
+    fprintf(f, "  decide\n\n");
+    fprintf(f, "end VulcainPQC\n");
     fclose(f);
-    printf("Certificat Lean 4 genere : MlKem768MulCert.lean (0 sorryAx)\n");
+    printf("Certificat Lean 4 genere : MlKem768MulCert.lean\n");
     return 0;
 }
