@@ -13,9 +13,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Lean 4 Toolchain
-        uses: leanprover/lean-action@v1
-        with:
-          build: false
+        run: |
+          curl https://githubusercontent.com -sSf | sh -s -- -y --default-toolchain $(cat lean-toolchain | tr -d '[:space:]')
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Compile and Execute C99/OpenMP Kernels
         run: |
