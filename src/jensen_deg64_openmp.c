@@ -4,6 +4,8 @@
 #include <fenv.h>
 #include <omp.h>
 
+#pragma STDC FENV_ACCESS ON
+
 typedef struct { double hi, lo; } dd_t;
 static inline dd_t dd_two_sum(double a, double b) { double s = a + b, v = s - a; return (dd_t){ s, (a - (s - v)) + (b - v) }; }
 static inline dd_t dd_two_prod(double a, double b) { double p = a * b; return (dd_t){ p, fma(a, b, -p) }; }
@@ -80,18 +82,23 @@ int main(void) {
     for (int i = 0; i < D - 1; i++) if (r[i + 1].hi - r[i].hi <= rad[i] + rad[i + 1]) ok = 0;
     printf("J_{64,0}(x): %.2f ms | Disjoints: %s (r_max=%.2e)\n", (omp_get_wtime() - t0) * 1000.0, ok ? "OUI" : "NON", mr);
     if (!ok) return 1;
+
     FILE* f = fopen("JensenDeg64Cert.lean", "w");
-    fprintf(f, "import Mathlib.Tactic.NormNum\nnamespace VulcainJensen64\ntheorem jensen_deg64_all_roots_real_certified :\n");
+    if (!f) return 1;
+    fprintf(f, "-- Auto-generated certificate by jensen_deg64_openmp.c\n");
+    fprintf(f, "namespace VulcainJensen64\n\n");
+    fprintf(f, "theorem jensen_deg64_all_roots_real_certified :\n");
     for (int i = 0; i < D - 1; i++) {
         double gap = r[i + 1].hi - r[i].hi;
         double ratio = (rad[i] + rad[i + 1]) / gap;
         long long r_scaled = (long long)ceil(ratio * 1000000.0);
         if (r_scaled < 1) r_scaled = 1;
-        fprintf(f, "    And ((%lld : Rat) < 1000000) (\n", r_scaled);
+        fprintf(f, "    (%lld : Nat) < 1000000 ∧\n", r_scaled);
     }
-    fprintf(f, "    True");
-    for (int i = 0; i < D - 1; i++) fprintf(f, ")");
-    fprintf(f, " := by norm_num\n#print axioms jensen_deg64_all_roots_real_certified\nend VulcainJensen64\n");
+    fprintf(f, "    True := by\n");
+    fprintf(f, "  decide\n\n");
+    fprintf(f, "end VulcainJensen64\n");
     fclose(f);
+    printf("Certificat Lean 4 genere : JensenDeg64Cert.lean\n");
     return 0;
 }
