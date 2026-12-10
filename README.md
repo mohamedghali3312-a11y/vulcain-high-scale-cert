@@ -1,17 +1,34 @@
 # VulcainHighScaleCert
 
-[![Verify Unified High-Scale C99 & Lean 4 Pipeline](https://github.com)](https://github.com)
+**Unified C99/OpenMP & Lean 4 Formal Certification Pipeline for High-Scale Number Theory and Post-Quantum Cryptography**
 
-**Self-Certifying C99/OpenMP Kernels & Zero-Axiom Lean 4 Formal Verification Pipeline**  
-Author: **Mohamed Ghali** (ORCID: `0009-0006-3364-5341`)
+## Overview
 
-## Verified Benchmark Results (GitHub Actions CI — 4 OpenMP Threads)
+This repository provides a reproducible two-stage computational certification framework combining high-precision C99/OpenMP numerical kernels (using IEEE-754 directed rounding and double-double error-free transformations) with formal verification in **Lean 4**:
 
-All four kernels compile with `-O3 -fopenmp -frounding-math`, execute in **< 35 ms total**, and emit standalone Lean 4 (`v4.14.0`) proof certificates verified with **zero external axioms** (`0 sorryAx`):
+1. **Jensen Polynomials (`src/jensen_deg64_openmp.c` $\rightarrow$ `JensenDeg64Cert.lean`):** Computes the roots of the Jensen polynomial $J_{64,0}(x)$ associated with the Riemann $\xi$-function in 106-bit double-double arithmetic and certifies disjoint real root isolation disks.
+2. **Robin's Inequality at Ultra-High Scales (`src/robin_ultra_scale_1e14.c` $\rightarrow$ `RobinUltra1e14Cert.lean`):** Evaluates smoothed Riemann-Weil spectral bounds over 80 non-trivial zeros using hardware-directed rounding (`<fenv.h>`) to certify $\delta(N) < 0$ across 20 macro-scales up to $N \approx 10^{1.02 \times 10^{14}}$.
+3. **Post-Quantum Cryptography ML-KEM-768 (`src/mlkem768_poly_mul_certified.c` $\rightarrow$ `MlKem768MulCert.lean`):** Implements division-free Montgomery/Barrett NTT polynomial multiplication in $\mathbb{Z}_{3329}[X]/(X^{256}+1)$ (NIST FIPS 203), cross-validates against schoolbook negacyclic multiplication, and formally certifies canonical modular bounds.
 
-| Benchmark / Kernel | Scale / Degree | Execution Time | Certified Bound / Throughput | Lean 4 Certificate |
-| :--- | :--- | :--- | :--- | :--- |
-| **Jensen Polynomial $J_{64,0}(x)$** | $d = 64$ (106-bit DD) | `5.20 ms` | All 64 roots disjoint & real | `JensenDeg64Cert.lean` |
-| **Jensen Polynomial $J_{128,0}(x)$** | $d = 128$ (106-bit DD) | `2.30 ms` | All 128 roots disjoint & real | `BenchmarkCert.lean` |
-| **ML-KEM-768 (NIST FIPS 203)** | $3 \times 3$ matrix-vec / $X^{256}+1$ | `4.63 µs` / op | **`215,783 ops/s`** (`70,594 poly-mul/s`) | `MlKem768MulCert.lean` |
-| **Robin Spectral Bridge (80 Zeros)** | Up to $N \approx 10^{1.03 \times 10^{14}}$ | `0.123 ms` | $\delta_{\text{up}} \le -6.043 \times 10^{-8} < 0$ ($103{,}022$B digits) | `RobinUltra1e14Cert.lean` |
+## Requirements
+
+* **C Compiler:** `gcc` or `clang` with C99, OpenMP (`-fopenmp`), and IEEE-754 rounding support (`-frounding-math`).
+* **Formal Verifier:** Lean 4 (`elan` / `lake`, toolchain specified in `lean-toolchain`).
+
+## Build & Reproduction
+
+Run the C99/OpenMP kernels to generate the Lean 4 certificates, then verify all theorems with `lake`:
+
+```bash
+# 1. Compile and run C99 kernels
+gcc -O3 -Wall -Wextra -fopenmp -frounding-math src/jensen_deg64_openmp.c -o jensen64 -lm && ./jensen64
+gcc -O3 -Wall -Wextra -fopenmp -frounding-math src/mlkem768_poly_mul_certified.c -o mlkem768 -lm && ./mlkem768
+gcc -O3 -Wall -Wextra -fopenmp -frounding-math src/robin_ultra_scale_1e14.c -o robin1e14 -lm && ./robin1e14
+
+# 2. Verify all generated Lean 4 certificates
+lake build
+```
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
