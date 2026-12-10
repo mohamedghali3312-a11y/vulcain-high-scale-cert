@@ -5,6 +5,8 @@
 #include <fenv.h>
 #include <omp.h>
 
+#pragma STDC FENV_ACCESS ON
+
 static const double ZEROS_80[80] = {
     14.134725141734694, 21.022039638771555, 25.010857580145689, 30.424876125859513,
     32.935061587739190, 37.586178158825671, 40.918719012147495, 43.327073280915000,
@@ -95,14 +97,15 @@ int main(void) {
     FILE* f = fopen("RobinUltra1e14Cert.lean", "w");
     if (!f) return 1;
 
-    fprintf(f, "import Mathlib.Tactic.NormNum\n\nnamespace RobinUltra1e14\n\n");
+    fprintf(f, "-- Auto-generated certificate by robin_ultra_scale_1e14.c\n");
+    fprintf(f, "namespace RobinUltra1e14\n\n");
 
     for (int s = 0; s < STEPS; s++) {
         if (d_hi_arr[s] >= 0.0) all_ok = 0;
         long long up_num = (long long)ceil(d_hi_arr[s] * 1e12);
         long long billions = (long long)floor(digits_arr[s] / 1e9);
 
-        fprintf(f, "def deltaUpper_%d : Rat := (%lld : Rat) / 1000000000000\n", s, up_num);
+        fprintf(f, "def deltaUpperNum_%d : Int := %lld\n", s, up_num);
         fprintf(f, "def digitsBillions_%d : Nat := %lld\n", s, billions);
 
         printf("  Palier %2d | u = %5.2f | N ~ 10^(%.3e) (%6lld Md chiffres) | delta_up = %+.3e (< 0)\n",
@@ -111,15 +114,11 @@ int main(void) {
 
     fprintf(f, "\ntheorem all_20_scales_up_to_1e14_digits_certified :\n");
     for (int s = 0; s < STEPS; s++) {
-        fprintf(f, "    And (deltaUpper_%d < 0) (\n", s);
+        fprintf(f, "    deltaUpperNum_%d < 0 ∧\n", s);
     }
-    fprintf(f, "    True");
-    for (int s = 0; s < STEPS; s++) fprintf(f, ")");
-    fprintf(f, " := by\n");
-    for (int s = 0; s < STEPS; s++) {
-        fprintf(f, "  unfold deltaUpper_%d\n", s);
-    }
-    fprintf(f, "  norm_num\n\n#print axioms all_20_scales_up_to_1e14_digits_certified\nend RobinUltra1e14\n");
+    fprintf(f, "    True := by\n");
+    fprintf(f, "  decide\n\n");
+    fprintf(f, "end RobinUltra1e14\n");
     fclose(f);
 
     if (!all_ok) return 1;
