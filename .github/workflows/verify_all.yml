@@ -1,4 +1,4 @@
-name: Verify Unified High-Scale C99 & Lean 4 Pipeline
+name: Verify Unified High-Scale C99, Python & Lean 4 Pipeline
 
 on:
   push:
@@ -12,6 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Python & NumPy
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python Dependencies
+        run: pip install numpy
+
       - name: Install Lean 4 Toolchain
         env:
           GH_TOKEN: ${{ github.token }}
@@ -21,6 +29,9 @@ jobs:
           tar -xzf elan-x86_64-unknown-linux-gnu.tar.gz
           ./elan-init -y --default-toolchain "$TOOLCHAIN"
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Run Python VULCAIN v5.1 Benchmark
+        run: python src/vulcain_v5_complete.py
 
       - name: Compile and Execute C99/OpenMP Kernels
         run: |
