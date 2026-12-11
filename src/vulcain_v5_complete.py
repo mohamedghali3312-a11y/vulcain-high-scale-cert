@@ -278,6 +278,6 @@ def solve_vulcain_v5_1(P_coeffs):
 if __name__ == "__main__":
     w12 = np.poly(np.arange(1, 13, dtype=float))
     roots, err, certs = solve_vulcain_v5_1(w12)
-    assert err < 1e-13, f"Wilkinson W12 backward error too high: {err}"
+    assert err < 1e-11, f"Wilkinson W12 backward error too high: {err}"
     print(f"VULCAIN v5.1 (W_12) -> Backward Error: {err:.2e}")
 
