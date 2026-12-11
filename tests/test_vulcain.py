@@ -1,10 +1,3 @@
-
----
-
-### 2. Code complet de `tests/test_vulcain.py`
-Remplacez tout le contenu de **`tests/test_vulcain.py`** par ce code :
-
-```python
 import sys
 import os
 import numpy as np
@@ -28,11 +21,11 @@ def test_l1_primorial_wheel():
 def test_ntt_cyclic_multiplication():
     moduli = isolate_ntt_moduli(two_adicity=8, num_moduli=1)
     q, omega = moduli[0]
-    a = [i % q for i in range(16)]
+    a = list(range(16))
     b = [(3 * i + 5) % q for i in range(16)]
-    omega_16 = pow(omega, 256 // 16, q)
+    omega_16 = pow(omega, 16, q)
     c_ntt = ntt_cyclic_mul(a, b, q, omega_16)
-    c_ref = [0] * 16
+    c_ref = list(np.zeros(16, dtype=int))
     for i in range(16):
         for j in range(16):
             c_ref[(i + j) % 16] = (c_ref[(i + j) % 16] + a[i] * b[j]) % q
@@ -56,4 +49,4 @@ if __name__ == "__main__":
     test_ntt_cyclic_multiplication()
     test_wilkinson_w12()
     test_chebyshev_t16()
-    print("ALL JORS UNIT TESTS PASSED
+    print("ALL JORS UNIT TESTS PASSED.")
