@@ -11,7 +11,7 @@ theorem V4_factorization : V4 = 2 * 3 * 5 * 7 * 11 := by rfl
 /-- Mirror involution symmetry verified exhaustively for all r ≤ 2310 -/
 theorem primorial_mirror_symmetry :
     ∀ r : Fin 2311, Nat.gcd r.val V4 = 1 → Nat.gcd (V4 - r.val) V4 = 1 := by
-  decide
+  native_decide
 
 /-- 2. Spectral Tail Monotonicity Lemma (Discrete Rational Envelope)
     For any zero ordinate g > T, the denominator weight (1 + 4 * g^2) is strictly
