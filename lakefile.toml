@@ -1,6 +1,9 @@
 name = "VulcainHighScaleCert"
 version = "0.1.0"
-defaultTargets = ["JensenDeg64Cert", "RobinUltra1e14Cert", "MlKem768MulCert"]
+defaultTargets = ["SpectralTailProof", "JensenDeg64Cert", "RobinUltra1e14Cert", "MlKem768MulCert"]
+
+[[lean_lib]]
+name = "SpectralTailProof"
 
 [[lean_lib]]
 name = "JensenDeg64Cert"
