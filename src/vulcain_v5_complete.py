@@ -2,8 +2,8 @@ import math
 import numpy as np
 
 V4 = 2310
-W_5_12 = 13 * 17 * 19 * 23 * 29 * 31 * 37  # 131,710,070,791
-_SPLIT = 134217729.0  # Constante de Veltkamp (2^27 + 1) pour IEEE 754 float64
+W_5_12 = 13 * 17 * 19 * 23 * 29 * 31 * 37
+_SPLIT = 134217729.0
 
 # ==============================================================================
 # STAGE 1: DISCRETE ANVIL (L1 MIRROR WHEEL, PROTH MODULI, NTT & CRT)
@@ -168,7 +168,7 @@ def _solve_block_step(j, blocks, E, Qj, alpha, eps_r, mu_t, rel_err):
     gamma_j = (alpha / (1e-4 + abs(np.linalg.det(Jj)))) * np.tanh(rel_err ** 2)
     g_phi, H_pos = repulsion_grad_hess_pos(j, blocks, eps_r)
     A_star = Jj.T @ Jj + gamma_j * H_pos + mu_t * np.eye(2)
-    return np.linalg.solve(A_star, -(Jj.T @ Rj) - gamma_j * g_phi)
+    return np.linalg.lstsq(A_star, -(Jj.T @ Rj) - gamma_j * g_phi, rcond=None)[0]
 
 def mbc_annealing_v5(P_coeffs, max_iter=1500, tol=1e-13):
     P_orig = np.asarray(P_coeffs, dtype=float)
@@ -223,7 +223,7 @@ def certify_blocks_smale(blocks, P_unit):
         rho_j = 0.5 * (abs(Sj) + np.sqrt(abs(Sj**2 - 4.0 * Pj)))
         r_scale = max(1.0, rho_j)
         if svals[-1] > 1e-13:
-            beta_j = np.linalg.norm(np.linalg.solve(Jj, Rj))
+            beta_j = np.linalg.norm(np.linalg.lstsq(Jj, Rj, rcond=None)[0])
             M_j = sum(0.5 * i * (i - 1) * abs(coeffs_asc[i]) * (r_scale ** (i - 2)) for i in range(2, n + 1))
             gamma_j = max(1.0, (1.0 / svals[-1]) * M_j * np.sqrt(1.0 + r_scale**2))
             alpha_j = beta_j * gamma_j
