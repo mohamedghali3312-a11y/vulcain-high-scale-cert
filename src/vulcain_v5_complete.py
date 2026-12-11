@@ -5,9 +5,6 @@ V4 = 2310
 W_5_12 = 13 * 17 * 19 * 23 * 29 * 31 * 37
 _SPLIT = 134217729.0
 
-# ==============================================================================
-# STAGE 1: DISCRETE ANVIL (L1 MIRROR WHEEL, PROTH MODULI, NTT & CRT)
-# ==============================================================================
 def build_l1_wheel():
     half = [r for r in range(1, V4 // 2, 2) if math.gcd(r, V4) == 1]
     residues = half + [V4 - r for r in reversed(half)]
@@ -61,9 +58,6 @@ def ntt_cyclic_mul(a, b, q, omega):
     inv_omega = pow(omega, q - 2, q)
     return [(x * inv_n) % q for x in _ntt(fc, inv_omega)]
 
-# ==============================================================================
-# STAGE 2: ERROR-FREE TRANSFORMATIONS (106-BIT EFT) & MBC-ANNEALING V5
-# ==============================================================================
 def _two_sum(a, b):
     s = a + b
     v = s - a
@@ -232,9 +226,6 @@ def certify_blocks_smale(blocks, P_unit):
             certs.append({"S": float(Sj), "P": float(Pj), "alpha": float(np.inf), "certified": False})
     return certs
 
-# ==============================================================================
-# STAGE 3: OVERFLOW-SAFE VECTORIZED ABERTH-EHRLICH REFINEMENT
-# ==============================================================================
 def aberth_ehrlich_fast_refinement(roots_approx, coeffs, tol=1e-15, max_iter=50):
     z = np.asarray(roots_approx, dtype=complex).copy()
     c = np.asarray(coeffs, dtype=complex)
@@ -256,3 +247,24 @@ def aberth_ehrlich_fast_refinement(roots_approx, coeffs, tol=1e-15, max_iter=50)
         inv_diffs = 1.0 / Z_diff
         np.fill_diagonal(inv_diffs, 0.0)
         denom = 1.0 - newton_step * np.sum(inv_diffs, axis=1)
+        delta = np.where(np.abs(denom) > 1e-15, newton_step / denom, newton_step)
+        z -= delta
+        if np.max(np.abs(delta)) < tol * max(1.0, np.max(np.abs(z))):
+            break
+    back_err = np.linalg.norm(c - np.poly(z)) / np.linalg.norm(c)
+    return z, back_err
+
+def solve_vulcain_v5_1(P_coeffs):
+    P_arr = np.asarray(P_coeffs, dtype=float)
+    P_arr = P_arr / P_arr[0]
+    blocks, err_mbc, iters, is_odd = mbc_annealing_v5(P_arr)
+    certs = certify_blocks_smale(blocks, np.append(P_arr, 0.0) if is_odd else P_arr)
+    roots_init = []
+    zero_removed = False
+    for S, P in blocks:
+        if is_odd and not zero_removed and abs(P) < 1e-10:
+            roots_init.append(-S)
+            zero_removed = True
+            continue
+        disc = S**2 - 4.0 * P
+        sd = np.sqrt(abs(disc))
