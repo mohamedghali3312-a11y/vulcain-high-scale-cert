@@ -268,3 +268,16 @@ def solve_vulcain_v5_1(P_coeffs):
             continue
         disc = S**2 - 4.0 * P
         sd = np.sqrt(abs(disc))
+                if disc >= 0:
+            roots_init.extend([(-S - sd) / 2.0, (-S + sd) / 2.0])
+        else:
+            roots_init.extend([complex(-S / 2.0, -sd / 2.0), complex(-S / 2.0, sd / 2.0)])
+    roots_refined, final_err = aberth_ehrlich_fast_refinement(roots_init, P_arr)
+    return roots_refined, final_err, certs
+
+if __name__ == "__main__":
+    w12 = np.poly(np.arange(1, 13, dtype=float))
+    roots, err, certs = solve_vulcain_v5_1(w12)
+    assert err < 1e-13, f"Wilkinson W12 backward error too high: {err}"
+    print(f"VULCAIN v5.1 (W_12) -> Backward Error: {err:.2e}")
+
