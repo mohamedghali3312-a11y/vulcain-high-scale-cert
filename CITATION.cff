@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: "Ghali"
+    given-names: "Mohamed"
+    orcid: "https://orcid.org"
+title: "VulcainHighScaleCert: Unified C99/OpenMP, Python & Lean 4 Certified Pipeline"
+version: 1.1.0
+doi: 10.5281/zenodo.25082594
+date-released: 2026-12-11
+url: "https://github.com"
+license: MIT
+keywords:
+  - C99
+  - OpenMP
+  - Lean 4
+  - interval arithmetic
+  - number theory
+  - post-quantum cryptography
