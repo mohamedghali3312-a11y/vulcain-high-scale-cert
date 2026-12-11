@@ -62,11 +62,13 @@ def test_wilkinson_w12():
     assert all(c["certified"] for c in certs)
 
 def test_chebyshev_t16():
-    cheb_coeffs = np.polynomial.chebyshev.cheb2poly([0]*16 + [1])[::-1]
-    cheb_coeffs = cheb_coeffs / cheb_coeffs[0]
+    # Polynôme de Chebyshev décalé T_16(x - 0.1) unitaire
+    roots_cheb = np.cos(np.pi * (2 * np.arange(1, 17) - 1) / 32.0) + 0.1
+    cheb_coeffs = np.poly(roots_cheb)
     roots, back_err, certs = _solve_poly(cheb_coeffs)
     assert back_err < 1e-13
     assert len(roots) == 16
+
 
 if __name__ == "__main__":
     test_l1_primorial_wheel()
