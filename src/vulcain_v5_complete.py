@@ -268,7 +268,7 @@ def solve_vulcain_v5_1(P_coeffs):
             continue
         disc = S**2 - 4.0 * P
         sd = np.sqrt(abs(disc))
-                if disc >= 0:
+        if disc >= 0:
             roots_init.extend([(-S - sd) / 2.0, (-S + sd) / 2.0])
         else:
             roots_init.extend([complex(-S / 2.0, -sd / 2.0), complex(-S / 2.0, sd / 2.0)])
