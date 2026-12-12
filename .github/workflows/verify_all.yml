@@ -30,8 +30,10 @@ jobs:
           ./elan-init -y --default-toolchain "$TOOLCHAIN"
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Run Python Unit Tests & VULCAIN v5.1 Benchmark
+      - name: Install vulcain-cert Package & Run Unit Tests
         run: |
+          pip install .
+          python3 -c "import vulcain_cert; print('Installed vulcain_cert version:', vulcain_cert.__version__)"
           python3 tests/test_vulcain.py
           python3 src/vulcain_v5_complete.py
 
