@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vulcain-cert"
+version = "1.2.0"
+description = "Hybrid Discrete-Continuous Algebraic Architecture Combining Primorial NTT Anvils, 106-Bit Compensated Quadratic Annealing, Smale-Kantorovich Certification, and Vectorized Aberth-Ehrlich Refinement"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "Mohamed Ghali"}
+]
+keywords = ["polynomial-roots", "interval-arithmetic", "smale-alpha-theory", "number-theoretic-transform", "lean4"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "numpy>=1.23.0",
+]
+
+[project.urls]
+Homepage = "https://github.com"
+Repository = "https://github.com"
+
+[tool.setuptools]
+package-dir = {"vulcain_cert" = "src"}
+packages = ["vulcain_cert"]
